@@ -1,0 +1,54 @@
+@media (max-width: 780px) {
+  .navbar.menu-open { z-index: 1003; }
+  .navbar nav.mobile-open {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 1002;
+    display: flex;
+    width: min(84vw, 360px);
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 84px 24px 24px;
+    overflow-y: auto;
+    background: #fff;
+    border: 0;
+    box-shadow: -12px 0 36px rgba(15, 23, 42, .16);
+  }
+  .mobile-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(15, 23, 42, .42);
+  }
+  .floating-contact {
+    right: 14px;
+    bottom: 82px;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  .floating-contact span, .floating-contact b { display: none; }
+  .floating-contact svg { width: 24px; height: 24px; }
+}
+
+@media (max-width: 780px) {
+  .navbar .desktop-navigation { display: none !important; }
+  .mobile-menu-overlay { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; padding: 24px; box-sizing: border-box; background: #fff; }
+  .mobile-menu-panel { position: relative; z-index: 2; display: flex; width: 100%; height: 100%; flex-direction: column; padding: 0; background: #fff; }
+  .mobile-menu-heading { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 24px; color: #064e3b; font-size: 19px; }
+  .mobile-menu-heading button { display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 12px; background: #ecfdf5; color: #064e3b; font-size: 23px; }
+  .mobile-menu-panel nav { display: flex; flex: 1; flex-direction: column; align-items: stretch; gap: 4px; }
+  .mobile-menu-panel nav a { display: flex; min-height: 52px; align-items: center; padding: 0 10px; border-bottom: 1px solid #eef2f0; color: #173f35; font-size: 16px; font-weight: 650; }
+  .mobile-menu-backdrop { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
+}
+
+@media (max-width: 780px) { .floating-contact-home { display: none !important; } }

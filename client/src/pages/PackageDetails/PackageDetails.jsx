@@ -1,441 +1,69 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getPackageBySlug } from '../../services/packageService'
-import { money } from '../../utils/catalogue'
+import CatalogueVisual from '../../components/CatalogueVisual/CatalogueVisual'
 import { useCart } from '../../context/CartContext'
 import { whatsappLink } from '../../config/business'
+import { getPackageBySlug } from '../../services/packageService'
+import { money } from '../../utils/catalogue'
 import './PackageDetails.css'
+import './PackageDetailsFix.css'
+
+const disclaimer = 'All samples are collected hygienically using single-use sterile kits and processed at certified & trusted partner laboratories. Total parameter counts include all standard sub-parameters reported under CBC, LFT, KFT, Lipid, and Urine profiles. Reports are for diagnostic purposes only and should be reviewed by a qualified doctor.'
 
 export default function PackageDetails() {
   const { slug } = useParams()
   const [pack, setPack] = useState(null)
-  const [error, setError] = useState('')
-
-  const { add, setCouple } = useCart()
+  const [loadError, setLoadError] = useState('')
+  const { add, items } = useCart()
   const navigate = useNavigate()
 
   useEffect(() => {
-    getPackageBySlug(slug)
-      .then(setPack)
-      .catch(() =>
-        setError(
-          'Unable to load this package.'
-        )
-      )
+    let active = true
+    getPackageBySlug(slug).then(data => { if (active) { setPack(data); setLoadError(data ? '' : 'This package is not available.') } }).catch(() => { if (active) setLoadError('This package is temporarily unavailable.') })
+    return () => { active = false }
   }, [slug])
 
-  // SEO for individual package page
+  const faqs = useMemo(() => pack ? [
+    { question: `How should I prepare for ${pack.name}?`, answer: `${pack.preparation} Follow any specific instructions shared for your selected tests.` },
+    { question: 'Where are samples processed?', answer: 'Samples are collected hygienically with single-use sterile kits and processed at certified and trusted partner laboratories.' },
+    { question: 'When will I receive my report?', answer: `The expected report time is ${pack.reportTAT || '3-18 Hours'}. Timing can vary by test and sample conditions.` }
+  ] : [], [pack])
+
   useEffect(() => {
-    if (!pack) return
-
-    const baseUrl = 'https://labnivo.in'
-    const pageUrl =
-      `${baseUrl}/packages/${pack.slug}`
-
-    const title =
-      `${pack.name} in Indore & Bhopal | LAB NIVO`
-
-    const description =
-      `Book ${pack.name} with LAB NIVO in Indore and Bhopal. Check package price, included tests and home sample collection availability.`
-
+    if (!pack) return undefined
+    const title = `${pack.name} | LAB NIVO Health Package`
+    const description = `${pack.description} Book ${pack.name} in Indore or Bhopal for ₹${pack.sellingPrice}. ${pack.reportTAT} reports.`
     document.title = title
+    let meta = document.querySelector('meta[name="description"]')
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta) }
+    meta.content = description
+    document.querySelectorAll('[data-package-detail-schema]').forEach(node => node.remove())
+    const schema = document.createElement('script')
+    schema.type = 'application/ld+json'
+    schema.dataset.packageDetailSchema = 'true'
+    schema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) })
+    document.head.appendChild(schema)
+    return () => document.querySelectorAll('[data-package-detail-schema]').forEach(node => node.remove())
+  }, [pack, faqs])
 
-    // Normal meta tags
-    const setMeta = (name, content) => {
-      let tag = document.querySelector(
-        `meta[name="${name}"]`
-      )
+  if (!pack) return <main className="package-detail-page">{loadError ? <p className="package-detail-error">{loadError} <Link to="/packages">Browse packages</Link></p> : <p>Loading package…</p>}</main>
+  const cartItem = items.find(item => item.slug === pack.slug)
+  const includedTests = pack.includedTestNames || pack.includedTests?.map(test => test.name) || []
+  const discount = pack.discountPercent || Math.round((pack.mrp - pack.sellingPrice) / pack.mrp * 100)
+  const item = { ...pack, type: 'PACKAGE', reference: pack._id || pack.slug, price: pack.sellingPrice }
+  const addToCart = () => add(item)
+  const bookNow = () => { add(item); navigate('/book') }
+  const message = `Hello LAB NIVO, I would like to book ${pack.name} for ${money(pack.sellingPrice)}.`
 
-      if (!tag) {
-        tag = document.createElement('meta')
-        tag.setAttribute('name', name)
-        document.head.appendChild(tag)
-      }
-
-      tag.setAttribute('content', content)
-    }
-
-    // Open Graph tags
-    const setProperty = (
-      property,
-      content
-    ) => {
-      let tag = document.querySelector(
-        `meta[property="${property}"]`
-      )
-
-      if (!tag) {
-        tag = document.createElement('meta')
-        tag.setAttribute(
-          'property',
-          property
-        )
-        document.head.appendChild(tag)
-      }
-
-      tag.setAttribute('content', content)
-    }
-
-    setMeta(
-      'description',
-      description
-    )
-
-    setMeta(
-      'robots',
-      'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
-    )
-
-    // Canonical
-    let canonical = document.querySelector(
-      'link[rel="canonical"]'
-    )
-
-    if (!canonical) {
-      canonical = document.createElement('link')
-      canonical.setAttribute(
-        'rel',
-        'canonical'
-      )
-      document.head.appendChild(canonical)
-    }
-
-    canonical.setAttribute(
-      'href',
-      pageUrl
-    )
-
-    // Open Graph
-    setProperty(
-      'og:type',
-      'product'
-    )
-
-    setProperty(
-      'og:url',
-      pageUrl
-    )
-
-    setProperty(
-      'og:title',
-      title
-    )
-
-    setProperty(
-      'og:description',
-      description
-    )
-
-    setProperty(
-      'og:site_name',
-      'LAB NIVO'
-    )
-
-    setProperty(
-      'og:locale',
-      'en_IN'
-    )
-
-    setProperty(
-      'og:image',
-      pack.imageUrl ||
-        `${baseUrl}/labnivo-logo.png`
-    )
-
-    // Twitter / X
-    setMeta(
-      'twitter:card',
-      'summary_large_image'
-    )
-
-    setMeta(
-      'twitter:title',
-      title
-    )
-
-    setMeta(
-      'twitter:description',
-      description
-    )
-
-    setMeta(
-      'twitter:image',
-      pack.imageUrl ||
-        `${baseUrl}/labnivo-logo.png`
-    )
-
-    // Remove previous package schemas
-    document
-      .querySelectorAll(
-        '[data-labnivo-package-schema="true"]'
-      )
-      .forEach(element =>
-        element.remove()
-      )
-
-    // Breadcrumb schema
-    const breadcrumbSchema =
-      document.createElement('script')
-
-    breadcrumbSchema.type =
-      'application/ld+json'
-
-    breadcrumbSchema.dataset.labnivoPackageSchema =
-      'true'
-
-    breadcrumbSchema.textContent =
-      JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Home',
-            item: `${baseUrl}/`
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Health Packages',
-            item: `${baseUrl}/packages`
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: pack.name,
-            item: pageUrl
-          }
-        ]
-      })
-
-    document.head.appendChild(
-      breadcrumbSchema
-    )
-
-    // Package Product schema
-    const productSchema =
-      document.createElement('script')
-
-    productSchema.type =
-      'application/ld+json'
-
-    productSchema.dataset.labnivoPackageSchema =
-      'true'
-
-    const schemaData = {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: pack.name,
-      description:
-        pack.description || description,
-      url: pageUrl,
-      brand: {
-        '@type': 'Brand',
-        name: 'LAB NIVO'
-      },
-      offers: {
-        '@type': 'Offer',
-        url: pageUrl,
-        priceCurrency: 'INR',
-        price: String(
-          pack.sellingPrice
-        ),
-        availability:
-          'https://schema.org/InStock',
-        seller: {
-          '@type': 'Organization',
-          name: 'LAB NIVO',
-          url: baseUrl
-        }
-      }
-    }
-
-    if (pack.imageUrl) {
-      schemaData.image = [
-        pack.imageUrl
-      ]
-    }
-
-    productSchema.textContent =
-      JSON.stringify(schemaData)
-
-    document.head.appendChild(
-      productSchema
-    )
-
-    return () => {
-      document
-        .querySelectorAll(
-          '[data-labnivo-package-schema="true"]'
-        )
-        .forEach(element =>
-          element.remove()
-        )
-    }
-  }, [pack])
-
-  if (error) {
-    return (
-      <main className="detail-page">
-        <p className="error-state">
-          {error}
-        </p>
-      </main>
-    )
-  }
-
-  if (!pack) {
-    return (
-      <main className="detail-page">
-        Loading package...
-      </main>
-    )
-  }
-
-  const item = {
-    ...pack,
-    type: 'PACKAGE',
-    reference: pack._id,
-    price: pack.sellingPrice
-  }
-
-  const whatsappMessage =
-    `Hello LAB NIVO, I want to book: ` +
-    `Package: ${pack.name} ` +
-    `Price: ${money(pack.sellingPrice)} ` +
-    `Patient Name: ` +
-    `Mobile: ` +
-    `Preferred Date: ` +
-    `Preferred Time: ` +
-    `Address: ` +
-    `Please confirm the booking.`
-
-  return (
-    <main className="detail-page">
-      {pack.imageUrl && (
-        <img
-          className="detail-image"
-          src={pack.imageUrl}
-          alt={`${pack.name} health checkup package - LAB NIVO`}
-          onError={event => {
-            event.currentTarget.style.display =
-              'none'
-          }}
-        />
-      )}
-
-      <Link
-        className="back-link"
-        to="/packages"
-      >
-        ← All packages
-      </Link>
-
-      <span className="test-category">
-        HEALTH PACKAGE
-      </span>
-
-      <h1>
-        {pack.name} in Indore & Bhopal
-      </h1>
-
-      <p>
-        {pack.description}
-      </p>
-
-      <div className="detail-price">
-        <span className="mrp">
-          {money(pack.mrp)}
-        </span>
-
-        <strong>
-          {money(pack.sellingPrice)}
-        </strong>
-      </div>
-
-      <div className="included-box">
-        <b>Included tests</b>
-
-        <p>
-          {pack.includedTests
-            .map(test => test.name)
-            .join(', ')}
-        </p>
-      </div>
-
-      <section className="seo-content">
-        <h2>
-          {pack.name} Package in Indore & Bhopal
-        </h2>
-
-        <p>
-          LAB NIVO offers diagnostic health
-          packages with convenient booking options
-          in Indore and Bhopal. Check the package
-          price and included tests before booking.
-        </p>
-
-        <h2>
-          Tests Included in This Package
-        </h2>
-
-        <p>
-          This health package includes the
-          diagnostic tests listed above. Test
-          availability may depend on the selected
-          service location.
-        </p>
-
-        <h2>
-          Home Sample Collection
-        </h2>
-
-        <p>
-          Home sample collection may be available
-          in serviceable areas of Indore and
-          Bhopal. Enter your location during
-          booking to confirm availability.
-        </p>
-      </section>
-
-      <button
-        className="button button-primary"
-        onClick={() => {
-          add(item)
-          navigate('/book')
-        }}
-      >
-        Book Package
-      </button>
-
-      <button
-        className="button button-secondary"
-        onClick={() => add(item)}
-      >
-        Add to Cart
-      </button>
-
-      <button
-        className="button button-secondary"
-        onClick={() => {
-          add(item)
-          setCouple(pack.slug, true)
-        }}
-      >
-        + Add Another Person — Save ₹100
-      </button>
-
-      <a
-        className="button button-secondary"
-        href={whatsappLink(
-          whatsappMessage
-        )}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Book on WhatsApp
-      </a>
-    </main>
-  )
+  return <main className="package-detail-page">
+    <Link className="package-back-link" to="/packages">← Health packages</Link>
+    <section className="package-hero-card"><div className="package-hero-visual"><CatalogueVisual type="package" label={pack.name + ' ' + pack.description} imageUrl={pack.imageUrl}/></div><div className="package-hero-copy"><span className="package-kicker">HEALTH CHECKUP PACKAGE</span>{pack.slug === 'smart-full-body-checkup' && <span className="package-best-seller">Best Seller</span>}<h1>{pack.name}</h1><p>{pack.description}</p><div className="package-detail-price"><strong>{money(pack.sellingPrice)}</strong><del>MRP {money(pack.mrp)}</del><span>{discount}% OFF</span></div><small>{pack.parameterCount} · {pack.reportTAT} report</small></div></section>
+    <section className="package-quick-info" aria-label="Package details"><article><span>Sample Type</span><b>{pack.sampleType || 'Blood'}</b></article><article><span>Fasting</span><b>{pack.preparation?.split('(')[0]?.trim() || pack.preparation}</b></article><article><span>Report</span><b>{pack.reportTAT || '3-18 Hours'}</b></article><article><span>Collection</span><b>Free home collection</b></article></section>
+    <details className="package-included-card"><summary>Included tests <span>{includedTests.length}</span></summary><div className="package-test-pills">{includedTests.map(test => <span key={test}>{test}</span>)}</div></details>
+    <section className="package-pretest-card"><h2>Before your sample collection</h2><ul><li><i>◷</i><span>{pack.preparation}</span></li><li><i>◉</i><span>Sample type: {pack.sampleType || 'Blood'}. Keep any required urine sample instructions from the collection team.</span></li><li><i>✓</i><span>Collection is arranged at your selected serviceable area and time.</span></li></ul></section>
+    <section className="package-disclaimer-card"><b>Trust &amp; report information</b><p>{disclaimer}</p></section>
+    <section className="package-faq-card"><h2>Frequently asked questions</h2>{faqs.map(faq => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
+    <div className="package-detail-actions"><button className="button button-secondary" onClick={addToCart}>{cartItem ? 'Added ✓' : 'Add to Cart'}</button><button className="button button-primary" onClick={bookNow}>Book Now</button><a className="button button-whatsapp" href={whatsappLink(message)} target="_blank" rel="noreferrer" aria-label="Book this package on WhatsApp">WhatsApp</a></div>
+    <div className="package-mobile-buybar"><div><b>{money(pack.sellingPrice)}</b><small><del>{money(pack.mrp)}</del> · {discount}% OFF</small></div><button onClick={bookNow}>{cartItem ? 'Book Now' : 'Add to Cart'}</button><a href={whatsappLink(message)} target="_blank" rel="noreferrer" aria-label="WhatsApp booking">☏</a></div>
+  </main>
 }

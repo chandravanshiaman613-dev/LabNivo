@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import TestCard from '../../components/TestCard/TestCard'
 import PackageCard from '../../components/PackageCard/PackageCard'
 import { getTests } from '../../services/testService'
@@ -7,21 +7,20 @@ import { getPackages } from '../../services/packageService'
 import { whatsappLink } from '../../config/business'
 import {
   getSelectedCity,
-  isServiceableCity,
+  hasSelectedCityPreference,
   setSelectedCity,
   SUPPORTED_CITIES
 } from '../../config/serviceability'
 import { useCart } from '../../context/CartContext'
 import { money } from '../../utils/catalogue'
-import { getBanners, bannerImageUrl } from '../../services/bannerService'
-import ManagedBannerImage from '../../components/ManagedBanner/ManagedBannerImage'
+import CatalogueVisual from '../../components/CatalogueVisual/CatalogueVisual'
 import './Home.css'
-
-const defaultCarousel = [{ type: 'TEXT', label: 'LIMITED TIME OFFER', title: 'UP TO 80% OFF', description: 'Save more on selected tests and health packages.', buttonText: 'Book Now →', buttonLink: '/tests' }, { type: 'TEXT', label: 'NEW CUSTOMER OFFER', title: 'UP TO 90% OFF', description: 'Use coupon code NEWLABNIVO on your first booking.', buttonText: 'Claim Offer →', buttonLink: '/tests' }, { type: 'TEXT', label: 'HOME SAMPLE COLLECTION', title: 'Diagnostic tests at your doorstep', description: 'Convenient sample collection where available.', buttonText: 'Book Test →', buttonLink: '/tests' }]
+import './HomeRefresh.css'
+import './SearchRefresh.css'
+import './HomeRestored.css'
 
 function SearchResult({ item, type }) {
   const { add } = useCart()
-  const navigate = useNavigate()
 
   const book = () => {
     add({
@@ -31,11 +30,11 @@ function SearchResult({ item, type }) {
       price: item.sellingPrice
     })
 
-    navigate('/book')
   }
 
   return (
     <article className="home-search-result">
+      <CatalogueVisual label={item.name} type={type === 'PACKAGE' ? 'package' : 'test'} imageUrl={item.imageUrl} />
       <Link
         to={
           type === 'TEST'
@@ -55,7 +54,7 @@ function SearchResult({ item, type }) {
         onClick={book}
         type="button"
       >
-        Book
+        Add +
       </button>
     </article>
   )
@@ -66,26 +65,27 @@ export default function Home() {
   const [packages, setPackages] = useState([])
   const [testsLoading, setTestsLoading] = useState(true)
   const [packagesLoading, setPackagesLoading] = useState(true)
-  const [testsError, setTestsError] = useState('')
-  const [packagesError, setPackagesError] = useState('')
 
   const [search, setSearch] = useState('')
   const [searchResults, setSearchResults] = useState(null)
   const [searchLoading, setSearchLoading] = useState(false)
   const [city, setCity] = useState(getSelectedCity)
-  const [detectingLocation, setDetectingLocation] = useState(false)
-  const [slide, setSlide] = useState(0)
-  const [banners, setBanners] = useState(defaultCarousel)
 
   /*
    * SEO
    */
   useEffect(() => {
+    const syncCity = event => setCity(event.detail)
+    window.addEventListener('labnivo-city-change', syncCity)
+    return () => window.removeEventListener('labnivo-city-change', syncCity)
+  }, [])
+
+  useEffect(() => {
     const title =
-      'LAB NIVO | Diagnostic Test Booking & Home Sample Collection'
+      `LAB NIVO | Diagnostic Test Booking & Home Sample Collection in ${city || 'Indore'}`
 
     const description =
-      'LAB NIVO helps you discover and book diagnostic tests online with convenient home sample collection in Indore.'
+      `LAB NIVO helps you discover and book diagnostic tests online with convenient home sample collection in ${city || 'Indore'}.`
 
     document.title = title
 
@@ -161,6 +161,15 @@ export default function Home() {
         'https://www.instagram.com/labnivo.in/'
       ]
     })
+    const faqSchema = document.createElement('script')
+    faqSchema.id = 'labnivo-faq-schema'
+    faqSchema.type = 'application/ld+json'
+    faqSchema.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [
+      { '@type': 'Question', name: `Is home sample collection available in ${city || 'Indore'}?`, acceptedAnswer: { '@type': 'Answer', text: `Home sample collection is available in serviceable areas of ${city || 'Indore'}. Confirm your area and preferred time while booking.` } },
+      { '@type': 'Question', name: 'How do I prepare for a diagnostic test?', acceptedAnswer: { '@type': 'Answer', text: 'Preparation varies by test. Follow the preparation details listed with the test and consult your healthcare professional if you have questions.' } },
+      { '@type': 'Question', name: 'How will I receive my report?', acceptedAnswer: { '@type': 'Answer', text: 'Reports are provided digitally through the available web or WhatsApp delivery process.' } }
+    ] })
+    document.head.appendChild(faqSchema)
 
     return () => {
       const existingSchema =
@@ -169,73 +178,53 @@ export default function Home() {
       if (existingSchema) {
         existingSchema.remove()
       }
+      document.getElementById('labnivo-faq-schema')?.remove()
     }
-  }, [])
-
-  /*
-   * Detect serviceable city
-   */
-  useEffect(() => {
-    if (city || !navigator.geolocation) return
-
-    setDetectingLocation(true)
-
-    navigator.geolocation.getCurrentPosition(
-      async position => {
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${position.coords.latitude}&lon=${position.coords.longitude}`
-          )
-
-          const result = await response.json()
-
-          const detected =
-            result?.address?.city ||
-            result?.address?.town ||
-            result?.address?.county
-
-          if (isServiceableCity(detected)) {
-            const supported = SUPPORTED_CITIES.find(
-              item =>
-                item.toLowerCase() ===
-                detected.toLowerCase()
-            )
-
-            setCity(supported)
-            setSelectedCity(supported)
-          }
-        } catch {
-          // Ignore location detection errors.
-        } finally {
-          setDetectingLocation(false)
-        }
-      },
-      () => setDetectingLocation(false),
-      {
-        enableHighAccuracy: false,
-        timeout: 8000,
-        maximumAge: 300000
-      }
-    )
   }, [city])
+
+  /* Detect the nearest service city only when the visitor has no saved choice. */
+  useEffect(() => {
+    if (hasSelectedCityPreference() || !navigator.geolocation) return
+    const distanceKm = (lat1, lon1, lat2, lon2) => {
+      const radians = value => value * Math.PI / 180
+      const dLat = radians(lat2 - lat1)
+      const dLon = radians(lon2 - lon1)
+      const value = Math.sin(dLat / 2) ** 2 + Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(dLon / 2) ** 2
+      return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value))
+    }
+    navigator.geolocation.getCurrentPosition(position => {
+      if (hasSelectedCityPreference()) return
+      const { latitude, longitude } = position.coords
+      const cities = [
+        { name: 'Indore', latitude: 22.7196, longitude: 75.8577 },
+        { name: 'Bhopal', latitude: 23.2599, longitude: 77.4126 }
+      ]
+      const nearest = cities.map(item => ({ ...item, distance: distanceKm(latitude, longitude, item.latitude, item.longitude) })).sort((a, b) => a.distance - b.distance)[0]
+      if (nearest.distance <= 100) {
+        setCity(nearest.name)
+        setSelectedCity(nearest.name)
+        window.dispatchEvent(new CustomEvent('labnivo-city-change', { detail: nearest.name }))
+      }
+    }, () => {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 })
+  }, [])
 
   /*
    * Load catalogue
    */
   useEffect(() => {
     let active = true
-    getTests({ status: 'active', highlight: 'popular', limit: 4 })
+    getTests({ status: 'active', limit: 28 })
       .then(data => { if (active) setTests(data) })
-      .catch(() => { if (active) setTestsError('Unable to load tests right now.') })
+      .catch(() => { if (active) setTests([]) })
       .finally(() => { if (active) setTestsLoading(false) })
     return () => { active = false }
-  }, [])
+  }, [city])
 
   useEffect(() => {
     let active = true
-    getPackages({ limit: 3 })
+    getPackages({ limit: 9 })
       .then(data => { if (active) setPackages(data) })
-      .catch(() => { if (active) setPackagesError('Unable to load packages right now.') })
+      .catch(() => { if (active) setPackages([]) })
       .finally(() => { if (active) setPackagesLoading(false) })
     return () => { active = false }
   }, [])
@@ -274,21 +263,6 @@ export default function Home() {
   }, [search])
 
   /*
-   * Hero carousel
-   */
-  useEffect(() => {
-    getBanners().then(items => { if (items?.length) setBanners(items) }).catch(() => {})
-  }, [])
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSlide(current => (current + 1) % banners.length)
-    }, 4500)
-
-    return () => window.clearInterval(timer)
-  }, [banners.length])
-
-  /*
    * Search
    */
   const localMatches = useMemo(() => {
@@ -324,535 +298,35 @@ export default function Home() {
   }, [search, tests, packages])
   const matches = searchResults?.query === search.trim() ? searchResults.items : localMatches
 
-  /*
-   * Popular tests
-   */
-  const popularTests = tests
-    .filter(item =>
-      /cbc|hba1c|thyroid|vitamin d|liver|kidney/i.test(
-        item.name
-      )
-    )
-    .slice(0, 4)
-
-  /*
-   * Homepage carousel
-   *
-   * Main promotional message:
-   * UP TO 80% OFF
-   *
-   * New customer coupon:
-   * NEWLABNIVO - UP TO 90% OFF
-   */
-  const hardcodedCarousel = [
-    {
-      eyebrow: 'LIMITED TIME OFFER',
-      title: 'UP TO 80% OFF',
-      text: 'Save more on selected tests and health packages.',
-      link: '/tests',
-      cta: 'Book Now →'
-    },
-    {
-      eyebrow: 'NEW CUSTOMER OFFER',
-      title: 'UP TO 90% OFF',
-      text: 'Use coupon code NEWLABNIVO on your first booking.',
-      link: '/tests',
-      cta: 'Claim Offer →'
-    },
-    {
-      eyebrow: 'HOME SAMPLE COLLECTION',
-      title: 'Diagnostic tests at your doorstep',
-      text: 'Convenient sample collection where available.',
-      link: '/tests',
-      cta: 'Book Test →'
-    }
-  ]
-
-  const carousel = banners.length ? banners : hardcodedCarousel
-
-  const selectCity = event => {
-    setCity(event.target.value)
-    setSelectedCity(event.target.value)
+  const changeCity = event => {
+    const nextCity = event.target.value
+    setCity(nextCity)
+    setSelectedCity(nextCity)
+    window.dispatchEvent(new CustomEvent('labnivo-city-change', { detail: nextCity }))
   }
 
-  return (
-    <main className="home-page">
-
-      {/* HERO */}
-      <section className="lab-hero">
-        <div className="lab-hero-copy">
-
-          <span className="hero-brand">
-            LAB NIVO
-          </span>
-
-          <label className="hero-location">
-            <span aria-hidden="true">
-              📍
-            </span>
-
-            {detectingLocation
-              ? 'Detecting your location...'
-              : 'Delivering in'}
-
-            <select
-              value={city}
-              onChange={selectCity}
-              aria-label="Select service city"
-            >
-              <option value="">
-                Select City
-              </option>
-
-              {SUPPORTED_CITIES.map(item => (
-                <option key={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {/* CLEAN HERO HEADING */}
-          <h1>
-            <em>
-              Accurate Tests. A Healthier Tomorrow.
-            </em>
-          </h1>
-
-          <p>
-            Book diagnostic tests and health checkup
-            packages online with convenient home sample
-            collection in Indore.
-          </p>
-
-          <div className="hero-search">
-            <span aria-hidden="true">
-              ⌕
-            </span>
-
-            <input
-              value={search}
-              onChange={event =>
-                setSearch(event.target.value)
-              }
-              placeholder="Search tests, packages or health concerns..."
-              aria-label="Search diagnostic tests and health packages"
-            />
-          </div>
-
-          {search && (
-            <section
-              className="home-search-results"
-              aria-live="polite"
-              aria-label="Search results"
-            >
-              {searchLoading && !matches.length ? (
-                <p>Searching tests and packages...</p>
-              ) : matches.length ? (
-                matches.map(({ item, type }) => (
-                  <SearchResult
-                    key={`${type}-${item._id}`}
-                    item={item}
-                    type={type}
-                  />
-                ))
-              ) : (
-                <p>
-                  No matching tests or packages.{' '}
-                  <Link to="/tests">
-                    Browse all tests
-                  </Link>
-                </p>
-              )}
-            </section>
-          )}
-
-          <div className="hero-actions">
-            <Link
-              className="button button-primary"
-              to="/tests"
-            >
-              Explore Diagnostic Tests →
-            </Link>
-
-            <Link
-              className="button button-secondary"
-              to="/upload-prescription"
-            >
-              Upload Prescription
-            </Link>
-          </div>
-        </div>
-
-        <div
-          className="lab-hero-art"
-          aria-label="Laboratory diagnostic equipment illustration"
-        >
-          <div className="lab-orbit" />
-
-          <div className="microscope">
-            <i />
-            <b />
-            <strong />
-            <span />
-          </div>
-
-          <div className="tube tube-one" />
-          <div className="tube tube-two" />
-
-          <div className="hero-lab-card">
-            ✦
-
-            <span>
-              Home collection
-              <small>
-                Simple. Convenient.
-              </small>
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* OFFERS */}
-      <section
-        className="offer-carousel"
-        aria-label="LAB NIVO offers"
-      >
-        <div
-          className="offer-track"
-          style={{
-            transform:
-              `translateX(-${slide * 100}%)`
-          }}
-        >
-          {carousel.map((item, index) => (
-            <article
-              className={`offer-slide offer-${index} ${item.type === 'IMAGE' ? 'offer-image' : ''}`}
-              style={item.type === 'IMAGE' ? { position: 'relative', minHeight: 150 } : undefined}
-              key={item.title}
-            >
-              {item.type === 'IMAGE' ? <ManagedBannerImage src={bannerImageUrl(item.imageUrl)} alt={item.label || 'LAB NIVO offer'} /> : <><span>{item.label}</span><h2>{item.title}</h2><p>{item.description}</p></>}
-              {item.buttonText && item.buttonLink && (item.buttonLink.startsWith('/') ? <Link to={item.buttonLink}>{item.buttonText}</Link> : <a href={item.buttonLink}>{item.buttonText}</a>)}
-            </article>
-          ))}
-        </div>
-
-        {carousel.length > 1 && <div className="offer-dots">
-          {carousel.map((item, index) => (
-            <button
-              type="button"
-              key={item.title}
-              className={
-                slide === index
-                  ? 'active'
-                  : ''
-              }
-              aria-label={
-                `Show offer ${index + 1}`
-              }
-              onClick={() =>
-                setSlide(index)
-              }
-            />
-          ))}
-        </div>}
-      </section>
-
-      {/* BENEFITS */}
-      <section
-        className="benefit-grid"
-        aria-label="LAB NIVO benefits"
-      >
-        {[
-          ['⌂', 'Home Sample Collection'],
-          ['✓', 'Reliable Reports'],
-          ['₹', 'Transparent Pricing'],
-          ['↗', 'Easy Booking'],
-          ['◉', 'WhatsApp Support']
-        ].map(([icon, label]) => (
-          <article key={label}>
-            <i aria-hidden="true">
-              {icon}
-            </i>
-
-            <span>
-              {label}
-            </span>
-          </article>
-        ))}
-      </section>
-
-      {/* PACKAGES */}
-      <section className="home-section package-showcase">
-        <div className="home-heading">
-          <div>
-            <span>
-              POPULAR HEALTH PACKAGES
-            </span>
-
-            <h2>
-              Health checkups made simple
-            </h2>
-          </div>
-
-          <Link to="/packages">
-            View all →
-          </Link>
-        </div>
-
-        {packagesLoading ? (
-          <div className="package-grid home-loading-grid" aria-busy="true" aria-label="Loading packages">
-            {Array.from({ length: 3 }, (_, index) => <div className="home-card-skeleton" key={index}><i/><b/><span/><span/><small/></div>)}
-          </div>
-        ) : packagesError ? (
-          <p className="catalogue-state home-catalogue-error">{packagesError}</p>
-        ) : (
-          <div className="package-grid">
-            {packages
-              .slice(0, 3)
-              .map(item => (
-                <PackageCard
-                  key={item.slug}
-                  pack={item}
-                />
-              ))}
-          </div>
-        )}
-      </section>
-
-      {/* TESTS */}
-      <section className="home-section test-showcase">
-        <div className="home-heading">
-          <div>
-            <span>
-              POPULAR DIAGNOSTIC TESTS
-            </span>
-
-            <h2>
-              Find the test you need
-            </h2>
-          </div>
-
-          <Link to="/tests">
-            View all →
-          </Link>
-        </div>
-
-        {testsLoading ? (
-          <div className="test-grid home-loading-grid" aria-busy="true" aria-label="Loading tests">
-            {Array.from({ length: 4 }, (_, index) => <div className="home-card-skeleton" key={index}><i/><b/><span/><span/><small/></div>)}
-          </div>
-        ) : testsError ? (
-          <p className="catalogue-state home-catalogue-error">{testsError}</p>
-        ) : (
-          <div className="test-grid">
-            {(popularTests.length ? popularTests : tests.slice(0, 4)).map(item => (
-              <TestCard key={item.slug} test={item} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="how-it-works">
-        <span>
-          HOW IT WORKS
-        </span>
-
-        <h2>
-          Book a diagnostic test in four simple steps
-        </h2>
-
-        <div>
-          {[
-            ['01', 'Choose Test'],
-            ['02', 'Book Appointment'],
-            ['03', 'Home Sample Collection'],
-            ['04', 'Get Report']
-          ].map(([number, label]) => (
-            <article key={number}>
-              <b>
-                {number}
-              </b>
-
-              <p>
-                {label}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* HOME COLLECTION */}
-      <section className="home-section home-collection-seo">
-        <span>
-          HOME SAMPLE COLLECTION
-        </span>
-
-        <h2>
-          Diagnostic Tests at Your Doorstep
-        </h2>
-
-        <p>
-          Book online and choose home sample
-          collection where available.
-        </p>
-
-        <Link
-          className="button button-primary"
-          to="/tests"
-        >
-          Browse Diagnostic Tests
-        </Link>
-      </section>
-
-      {/* FAQ */}
-      <section
-        className="home-section home-faq"
-        aria-labelledby="labnivo-faq-heading"
-      >
-        <span>
-          FAQ
-        </span>
-
-        <h2 id="labnivo-faq-heading">
-          FAQs
-        </h2>
-
-        <details>
-          <summary>
-            What is LAB NIVO?
-          </summary>
-
-          <p>
-            LAB NIVO is an online platform for
-            discovering and booking diagnostic tests
-            and health checkup packages.
-          </p>
-        </details>
-
-        <details>
-          <summary>
-            Can I book diagnostic tests online?
-          </summary>
-
-          <p>
-            Yes. You can browse available tests and
-            packages, check their details and proceed
-            with online booking through LAB NIVO.
-          </p>
-        </details>
-
-        <details>
-          <summary>
-            Is home sample collection available?
-          </summary>
-
-          <p>
-            Home sample collection is available for
-            supported services and locations.
-            Availability is shown during the booking
-            process.
-          </p>
-        </details>
-
-        <details>
-          <summary>
-            Which cities does LAB NIVO serve?
-          </summary>
-
-          <p>
-            LAB NIVO currently supports the service
-            cities configured on the platform. Select
-            your city on the website to check
-            availability.
-          </p>
-        </details>
-
-        <details>
-          <summary>
-            How can I find a specific diagnostic test?
-          </summary>
-
-          <p>
-            Use the search box on the homepage to
-            search for diagnostic tests or health
-            packages by name or related information.
-          </p>
-        </details>
-      </section>
-
-      {/* PRESCRIPTION CTA */}
-      <section className="home-cta">
-        <div>
-          <span>
-            DOCTOR'S PRESCRIPTION
-          </span>
-
-          <h2>
-            Need help choosing tests?
-          </h2>
-
-          <p>
-            Upload a prescription or speak to our
-            team on WhatsApp.
-          </p>
-        </div>
-
-        <div>
-          <Link
-            className="button button-primary"
-            to="/upload-prescription"
-          >
-            Upload Prescription
-          </Link>
-
-          <a
-            className="button button-secondary"
-            href={whatsappLink(
-              'Hello LAB NIVO, I would like help booking a diagnostic test.'
-            )}
-            target="_blank"
-            rel="noreferrer"
-          >
-            WhatsApp Us
-          </a>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer className="contact-section">
-        <h2>
-          LAB NIVO
-        </h2>
-
-        <p>
-          Diagnostics at Your Doorstep
-        </p>
-
-        <p>
-          <Link to="/tests">
-            Diagnostic Tests
-          </Link>{' '}
-          ·{' '}
-          <Link to="/packages">
-            Health Packages
-          </Link>{' '}
-          ·{' '}
-          <Link to="/my-orders">
-            My Orders
-          </Link>{' '}
-          ·{' '}
-          <Link to="/contact">
-            Need Help
-          </Link>
-        </p>
-        <div className="footer-socials" aria-label="Follow LAB NIVO">
-          <a href="https://www.instagram.com/labnivo.in" target="_blank" rel="noopener noreferrer" aria-label="LAB NIVO on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r="1"/></svg><span>Instagram</span></a>
-          <a href="https://www.facebook.com/share/1JpeKkQceh/" target="_blank" rel="noopener noreferrer" aria-label="LAB NIVO on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v5h4v-5h3l1-4h-4V9c0-.7.3-1 1-1Z"/></svg><span>Facebook</span></a>
-        </div>
-      </footer>
-
-    </main>
-  )
+  return <main className="home-page home-refresh">
+    <section className="home-hero">
+      <div className="home-hero-copy">
+        <span className="home-hero-eyebrow">LAB NIVO</span>
+        <label className="home-city-picker"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Delivering in</span><select aria-label="Select delivery city" value={city || 'Indore'} onChange={changeCity}>{SUPPORTED_CITIES.map(value => <option key={value}>{value}</option>)}</select></label>
+        <h1>Accurate Tests. A Healthier Tomorrow.</h1>
+        <p>Book diagnostic tests and health checkup packages online with convenient home sample collection in {city || 'Indore'}.</p>
+        <section className="home-sticky-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search tests, packages or health concerns..." aria-label="Search tests and packages"/>{search&&<button className="search-clear" type="button" aria-label="Clear search" onClick={()=>setSearch('')}>×</button>}{search.trim().length>1&&<div className="home-search-results" aria-live="polite">{searchLoading&&!matches.length?<p>Searching...</p>:matches.length?matches.map(({item,type})=><SearchResult key={type+item.slug} item={item} type={type}/>):<p>No matching tests or packages. <Link to="/tests">Browse tests</Link></p>}</div>}</section>
+        <div className="home-hero-actions"><Link to="/tests" className="button button-primary">Explore Diagnostic Tests <span aria-hidden="true">→</span></Link><Link to="/upload-prescription" className="button button-secondary">Upload Prescription</Link></div>
+      </div>
+    </section>
+    <section className="home-offer-banner"><span>LIMITED TIME OFFER</span><h2>UP TO 80% OFF</h2><p>Save more on selected tests and health packages. Use code NEWLABNIVO.</p><Link to="/packages">Book Now &rarr;</Link></section>
+    <section className="home-trust-strip">{['Certified & Trusted Partner Labs','3–18 Hours Digital Reports','Safe Home Sample Collection','Pay on Sample Collection'].map(label=><article key={label}><i aria-hidden="true">✓</i><span>{label}</span></article>)}</section>
+    <section className="concern-section"><header><span>HEALTH CATEGORIES</span><h2>Browse by Health Concern</h2></header><div className="concern-grid">{[
+      ['Full Body','/packages','/images/full-body.svg','mint'],
+      ['Women / PCOD','/packages/women-wellness-pcod-package','/images/thyroid-women.svg','pink'],
+      ['Senior Care','/packages/senior-citizen-full-body-package','/images/senior-citizen.svg','violet'],
+      ['Diabetes & Heart','/packages/diabetes-heart-care-package','/images/diabetes-heart.svg','blue'],
+      ['Fever & Dengue','/packages/fever-profile','/images/fever-dengue.svg','amber']
+    ].map(([label,path,image,tint])=><Link to={path} className={`concern-card concern-${tint}`} key={label}><span className="concern-icon"><img src={image} alt="" loading="lazy"/></span><b>{label}</b></Link>)}</div></section>
+    <section className="home-catalog-section"><header><div><span>CURATED FOR YOUR HEALTH</span><h2>All Health Packages</h2></div><Link to="/packages">View all</Link></header>{packagesLoading?<div className="home-skeletons" aria-busy="true"><i/><i/><i/></div>:<div className="home-package-grid">{packages.map(pack=><PackageCard key={pack.slug} pack={pack}/>)}</div>}</section>
+    <section className="home-catalog-section"><header><div><span>POPULAR PICKS</span><h2>Popular Diagnostic Tests</h2></div><Link to="/tests">View all</Link></header>{testsLoading?<div className="home-skeletons" aria-busy="true"><i/><i/><i/></div>:<div className="home-test-slider">{tests.map(test=><TestCard key={test.slug} test={test}/>)}</div>}</section>
+    <section className="prescription-banner"><div className="prescription-art">Rx</div><div><span>NEED HELP CHOOSING?</span><h2>Have a Doctor's Prescription?</h2><p>Share your prescription or chat with our team.</p></div><div><Link className="button button-primary" to="/upload-prescription">Upload Prescription</Link><a className="button button-secondary" href={whatsappLink('Hello LAB NIVO, I need help with a prescription.')} target="_blank" rel="noreferrer">Chat Now</a></div></section>
+  </main>
 }

@@ -6,7 +6,9 @@ import './Packages.css'
 export default function Packages() {
   const [packages, setPackages] = useState([])
   const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All')
   const [error, setError] = useState('')
+  const categories = ['All', 'Full Body', "Women's Care", 'Fever Profile', 'Vitamins', 'Diabetes']
 
   // SEO for health packages page
   useEffect(() => {
@@ -171,16 +173,23 @@ export default function Packages() {
 
   // Search packages
   const visible = useMemo(() => {
-    return packages.filter(pack =>
-      `${pack.name} ${pack.description} ${
+    return packages.filter(pack => {
+      const categoryText = `${pack.name} ${pack.description}`.toLowerCase()
+      const categoryMatch = category === 'All' ||
+        (category === 'Full Body' && /full body/.test(categoryText)) ||
+        (category === "Women's Care" && /women|pcod/.test(categoryText)) ||
+        (category === 'Fever Profile' && /fever|dengue/.test(categoryText)) ||
+        (category === 'Vitamins' && /vitamin|bone/.test(categoryText)) ||
+        (category === 'Diabetes' && /diabetes|heart/.test(categoryText))
+      return categoryMatch && `${pack.name} ${pack.description} ${
         (pack.includedTests || [])
           .map(test => test.name)
           .join(' ')
       }`
         .toLowerCase()
         .includes(query.toLowerCase())
-    )
-  }, [packages, query])
+    })
+  }, [packages, query, category])
 
   return (
     <main className="catalogue-page">
@@ -213,6 +222,10 @@ export default function Packages() {
         <button type="button">
           Search
         </button>
+      </div>
+
+      <div className="chips" aria-label="Filter health packages">
+        {categories.map(item => <button key={item} type="button" className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}>{item}</button>)}
       </div>
 
       {error ? (

@@ -1,0 +1,12 @@
+.my-orders-page { box-sizing: border-box; width: min(1120px, 100%); margin: 0 auto; padding: 48px 24px 80px; }
+.my-orders-page > h1 { margin: 8px 0; }
+.my-orders-page > p { margin: 0 0 22px; }
+.track-card { width: 100%; max-width: 560px; box-sizing: border-box; padding: 24px; }
+.track-card form { width: 100%; gap: 0; }
+.track-card label { width: 100%; gap: 8px; }
+.track-card label input { display: block; width: 100%; min-height: 48px; box-sizing: border-box; margin: 8px 0 16px; padding: 0 14px; border-radius: 12px; }
+.track-card form > .button { width: 100%; min-height: 50px; box-sizing: border-box; margin: 0; padding: 12px 16px; border-radius: 12px; background: #047857; color: #fff; }
+@media (max-width: 780px) {
+  .my-orders-page { padding: 36px 16px 92px; }
+  .track-card { padding: 20px; }
+}

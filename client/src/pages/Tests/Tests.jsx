@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import TestCard from '../../components/TestCard/TestCard'
+import { useCart } from '../../context/CartContext'
+import { money } from '../../utils/catalogue'
+import CatalogueVisual from '../../components/CatalogueVisual/CatalogueVisual'
 import { getTests } from '../../services/testService'
 import './Tests.css'
+import '../Home/SearchRefresh.css'
 
 const categories = [
-  'All tests',
-  'Hematology',
-  'Diabetes',
-  'Thyroid',
-  'Liver',
-  'Vitamins'
+  'All',
+  'Full Body',
+  "Women's Care",
+  'Fever Profile',
+  'Vitamins',
+  'Diabetes'
 ]
 
 export default function Tests() {
+  const { add } = useCart()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [tests, setTests] = useState([])
@@ -238,7 +244,6 @@ export default function Tests() {
 
     getTests({
       ...(search && { search }),
-      ...(category && { category }),
       status: 'active'
     })
       .then(setTests)
@@ -248,7 +253,17 @@ export default function Tests() {
         )
       )
       .finally(() => setLoading(false))
-  }, [search, category])
+  }, [search])
+
+  const visibleTests = tests.filter(test => {
+    const name = test.name.toLowerCase()
+    if (!category || category === 'All') return true
+    if (category === 'Full Body') return ['fasting-blood-sugar', 'complete-blood-count-cbc', 'esr', 'lipid-profile', 'thyroid-profile-t3-t4-tsh', 'liver-function-test-lft', 'kidney-function-test-kft', 'iron-studies'].includes(test.slug)
+    if (category === "Women's Care") return /women|hcg|thyroid|tsh|iron/.test(`${test.category} ${name}`.toLowerCase())
+    if (category === 'Fever Profile') return /infection|fever|dengue|malaria|widal|crp/.test(`${test.category} ${name}`.toLowerCase())
+    if (category === 'Vitamins') return /vitamin|calcium/.test(`${test.category} ${name}`.toLowerCase())
+    return /diabetes|sugar|hba1c|heart|lipid|kidney/.test(`${test.category} ${name}`.toLowerCase())
+  })
 
   return (
     <main className="catalogue-page">
@@ -266,21 +281,23 @@ export default function Tests() {
         requirements and report time before booking.
       </p>
 
+      <div className="catalogue-search-wrap">
       <div className="search-box">
-        <span aria-hidden="true">⌕</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
 
         <input
           value={search}
           onChange={event =>
             setSearch(event.target.value)
           }
-          placeholder="Search CBC, Thyroid, HbA1c, Widal..."
+          placeholder="Search tests or packages (e.g. CBC, Thyroid)"
           aria-label="Search diagnostic tests"
         />
 
-        <button type="button">
-          Search
-        </button>
+        {search && <button className="search-clear" type="button" aria-label="Clear search" onClick={() => setSearch('')}>×</button>}
+      </div>
+
+      {search.trim().length >= 2 && <div className="home-search-results" aria-label="Test suggestions">{tests.filter(test => test.name.toLowerCase().includes(search.trim().toLowerCase())).slice(0, 5).map(test => <article className="home-search-result" key={test.slug}><CatalogueVisual label={test.name} imageUrl={test.imageUrl}/><Link to={`/tests/${test.slug}`}><b>{test.name}</b><span>{money(test.sellingPrice)} · {test.reportTAT}</span></Link><button className="button button-primary" type="button" onClick={() => add({ ...test, type: 'TEST', reference: test._id || test.slug, price: test.sellingPrice })}>Add +</button></article>)}</div>}
       </div>
 
       <div className="chips">
@@ -289,14 +306,14 @@ export default function Tests() {
             type="button"
             className={
               category === item ||
-              (!category && item === 'All tests')
+              (!category && item === 'All')
                 ? 'selected'
                 : ''
             }
             key={item}
             onClick={() =>
               setCategory(
-                item === 'All tests'
+                item === 'All'
                   ? ''
                   : item
               )
@@ -315,9 +332,9 @@ export default function Tests() {
         <p className="catalogue-state error-state">
           {error}
         </p>
-      ) : tests.length ? (
+      ) : visibleTests.length ? (
         <div className="test-grid">
-          {tests.map(test => (
+          {visibleTests.map(test => (
             <TestCard
               key={test.slug}
               test={test}
