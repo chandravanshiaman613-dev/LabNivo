@@ -26,6 +26,7 @@ export default function Navbar() {
 
   return <>
     <div className="contact-bar">
+      <span className="top-offer">UP TO 80% OFF &#8212; Use code NEWLABNIVO</span>
       <span>Call us: <a href="tel:+917987659405">+91 7987659405</a></span>
       <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
@@ -74,7 +75,7 @@ export default function Navbar() {
       <NavLink to="/track-booking" aria-label="Orders"><LineIcon name="orders"/><span>Orders</span></NavLink>
       <a href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp"><LineIcon name="whatsapp"/><span>WhatsApp</span></a>
     </nav>
-    <a className={`floating-contact${pathname === '/' ? ' floating-contact-home' : ''}`} href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Contact LAB NIVO on WhatsApp">
+    <a className={`floating-contact hidden md:flex${pathname === '/' ? ' floating-contact-home' : ''}`} href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Contact LAB NIVO on WhatsApp">
       <LineIcon name="whatsapp"/><span>Call / WhatsApp to Book</span><b>+91 7987659405</b>
     </a>
   </>

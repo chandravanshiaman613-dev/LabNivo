@@ -17,3 +17,7 @@
 @media (max-width: 780px) { .card-actions { grid-template-columns: none !important; } .card-cart-controls .quantity-control button { min-height: 38px; } }
 
 @media (max-width: 780px) { .card-cart-controls { gap: 4px; padding: 0; } .card-cart-controls .quantity-control { gap: 4px; } .card-cart-controls .quantity-control button { width: 28px; min-width: 28px; min-height: 36px; } .card-cart-controls .remove-button { min-width: 62px; padding-inline: 2px; gap: 3px; font-size: 11px; } }
+
+.card-actions{display:flex!important;flex-direction:column;gap:6px;padding-top:8px}.card-actions .card-book-button{min-height:34px;padding:6px 8px;font-size:12px}.card-secondary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.card-secondary-actions button,.card-secondary-actions a{min-height:30px;padding:5px 6px;font-size:11px;white-space:nowrap;overflow:hidden}.package-card .package-included-link{font-size:12px}.package-card{min-width:0}
+
+.card-secondary-actions button,.card-secondary-actions a{min-width:0}

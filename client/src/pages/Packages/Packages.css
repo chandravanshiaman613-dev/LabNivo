@@ -1,1 +1,7 @@
 .catalogue-page .package-grid{margin-top:30px}
+
+@media(max-width:780px){.catalogue-page .package-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.catalogue-page .package-grid .package-card{padding:10px}.catalogue-page .package-grid .package-card .catalogue-visual{margin:-10px -10px 9px}.catalogue-page .package-grid .package-card h3{font-size:13px}.catalogue-page .package-grid .package-card .package-price-row strong{font-size:15px}.catalogue-page .package-grid .package-card .package-price-row{gap:4px}.catalogue-page .package-grid .package-card .package-preparation{display:none}}
+
+.catalogue-offer{display:inline-flex;margin:4px 0 12px;padding:9px 12px;border-radius:9px;background:#ecfdf5;border:1px solid #d1fae5;color:#047857;font-size:12px;font-weight:800}
+
+@media(min-width:1024px){.catalogue-page .package-grid,.catalogue-page .test-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}

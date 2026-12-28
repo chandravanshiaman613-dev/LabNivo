@@ -316,7 +316,7 @@ export default function Home() {
         <div className="home-hero-actions"><Link to="/tests" className="button button-primary">Explore Diagnostic Tests <span aria-hidden="true">→</span></Link><Link to="/upload-prescription" className="button button-secondary">Upload Prescription</Link></div>
       </div>
     </section>
-    <section className="home-offer-banner"><span>LIMITED TIME OFFER</span><h2>UP TO 80% OFF</h2><p>Save more on selected tests and health packages. Use code NEWLABNIVO.</p><Link to="/packages">Book Now &rarr;</Link></section>
+    <section className="home-offer-banner"><span>LIMITED TIME OFFER</span><h2>UP TO 80% OFF &#8212; Use code NEWLABNIVO</h2><p>Save more on selected tests and health packages.</p><Link to="/packages">Book Now &rarr;</Link></section>
     <section className="home-trust-strip">{['Certified & Trusted Partner Labs','3–18 Hours Digital Reports','Safe Home Sample Collection','Pay on Sample Collection'].map(label=><article key={label}><i aria-hidden="true">✓</i><span>{label}</span></article>)}</section>
     <section className="concern-section"><header><span>HEALTH CATEGORIES</span><h2>Browse by Health Concern</h2></header><div className="concern-grid">{[
       ['Full Body','/packages','/images/full-body.svg','mint'],
@@ -327,6 +327,12 @@ export default function Home() {
     ].map(([label,path,image,tint])=><Link to={path} className={`concern-card concern-${tint}`} key={label}><span className="concern-icon"><img src={image} alt="" loading="lazy"/></span><b>{label}</b></Link>)}</div></section>
     <section className="home-catalog-section"><header><div><span>CURATED FOR YOUR HEALTH</span><h2>All Health Packages</h2></div><Link to="/packages">View all</Link></header>{packagesLoading?<div className="home-skeletons" aria-busy="true"><i/><i/><i/></div>:<div className="home-package-grid">{packages.map(pack=><PackageCard key={pack.slug} pack={pack}/>)}</div>}</section>
     <section className="home-catalog-section"><header><div><span>POPULAR PICKS</span><h2>Popular Diagnostic Tests</h2></div><Link to="/tests">View all</Link></header>{testsLoading?<div className="home-skeletons" aria-busy="true"><i/><i/><i/></div>:<div className="home-test-slider">{tests.map(test=><TestCard key={test.slug} test={test}/>)}</div>}</section>
+    <section className="home-testimonials"><header><div><span>PATIENT STORIES</span><h2>What Patients in Indore & Bhopal Say</h2></div><b className="testimonial-rating">4.9 &#9733;</b></header><div className="testimonial-grid">{[
+      ['Nidhi','Indore - Smart Full Body Super-2','Booked the Smart Full Body Checkup for my parents. The technician arrived right on time in the morning, took the sample painlessly, and we got the digital report on WhatsApp within 5 hours.'],
+      ['Ashish Prajapati','Indore - Complete Full Body Super-3','Very smooth home sample collection experience and much more affordable than big labs. Everything was hygienic and the report was clear and easy to understand.'],
+      ['Sumit Ji','Bhopal - Diabetes & Heart Care','No login or complicated steps, just booked on the website and paid when the sample was collected at home. Timely service and polite staff.'],
+      ['Pooja Verma','Indore - Women Wellness / PCOD','Great experience with LabNivo. Free home collection saved a hospital visit, and the support team on WhatsApp was very responsive.']
+    ].map(([name,meta,quote])=><article className="testimonial-card" key={name}><div className="testimonial-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>&ldquo;{quote}&rdquo;</p><b>{name}</b><small>{meta}</small></article>)}</div></section>
     <section className="prescription-banner"><div className="prescription-art">Rx</div><div><span>NEED HELP CHOOSING?</span><h2>Have a Doctor's Prescription?</h2><p>Share your prescription or chat with our team.</p></div><div><Link className="button button-primary" to="/upload-prescription">Upload Prescription</Link><a className="button button-secondary" href={whatsappLink('Hello LAB NIVO, I need help with a prescription.')} target="_blank" rel="noreferrer">Chat Now</a></div></section>
   </main>
 }

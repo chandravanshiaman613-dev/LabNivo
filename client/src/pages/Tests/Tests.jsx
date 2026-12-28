@@ -290,7 +290,7 @@ export default function Tests() {
           onChange={event =>
             setSearch(event.target.value)
           }
-          placeholder="Search tests or packages (e.g. CBC, Thyroid)"
+          placeholder="Search tests or packages..."
           aria-label="Search diagnostic tests"
         />
 

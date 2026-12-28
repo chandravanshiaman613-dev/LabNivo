@@ -52,3 +52,7 @@
 }
 
 @media (max-width: 780px) { .floating-contact-home { display: none !important; } }
+
+@media(max-width:780px){.floating-contact{display:none!important}}
+
+.top-offer{font-weight:800;color:#047857}@media(max-width:780px){.top-offer{font-size:10px}.contact-bar{gap:8px}}
