@@ -4,7 +4,8 @@ import TestCard from '../../components/TestCard/TestCard'
 import { useCart } from '../../context/CartContext'
 import { money } from '../../utils/catalogue'
 import CatalogueVisual from '../../components/CatalogueVisual/CatalogueVisual'
-import { getTests } from '../../services/testService'
+import { getCachedTests, getTests } from '../../services/testService'
+import CatalogueSkeletons from '../../components/CatalogueSkeletons'
 import './Tests.css'
 import '../Home/SearchRefresh.css'
 
@@ -21,8 +22,9 @@ export default function Tests() {
   const { add } = useCart()
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
-  const [tests, setTests] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedTests = getCachedTests({ status: 'active' })
+  const [tests, setTests] = useState(() => cachedTests || [])
+  const [loading, setLoading] = useState(() => cachedTests === null)
   const [error, setError] = useState('')
 
   // SEO for Tests catalogue page
@@ -239,7 +241,6 @@ export default function Tests() {
   }, [])
 
   useEffect(() => {
-    setLoading(true)
     setError('')
 
     getTests({
@@ -325,9 +326,7 @@ export default function Tests() {
       </div>
 
       {loading ? (
-        <p className="catalogue-state">
-          Loading tests...
-        </p>
+        <CatalogueSkeletons kind="test" count={6} />
       ) : error ? (
         <p className="catalogue-state error-state">
           {error}

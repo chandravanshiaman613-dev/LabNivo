@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import TestCard from '../../components/TestCard/TestCard'
 import PackageCard from '../../components/PackageCard/PackageCard'
-import { getTests } from '../../services/testService'
-import { getPackages } from '../../services/packageService'
+import { getCachedTests, getTests } from '../../services/testService'
+import { getCachedPackages, getPackages } from '../../services/packageService'
 import { whatsappLink } from '../../config/business'
 import {
   getSelectedCity,
@@ -61,10 +61,12 @@ function SearchResult({ item, type }) {
 }
 
 export default function Home() {
-  const [tests, setTests] = useState([])
-  const [packages, setPackages] = useState([])
-  const [testsLoading, setTestsLoading] = useState(true)
-  const [packagesLoading, setPackagesLoading] = useState(true)
+  const cachedTests = getCachedTests({ status: 'active', limit: 28 })
+  const cachedPackages = getCachedPackages({ limit: 9 })
+  const [tests, setTests] = useState(() => cachedTests || [])
+  const [packages, setPackages] = useState(() => cachedPackages || [])
+  const [testsLoading, setTestsLoading] = useState(() => cachedTests === null)
+  const [packagesLoading, setPackagesLoading] = useState(() => cachedPackages === null)
 
   const [search, setSearch] = useState('')
   const [searchResults, setSearchResults] = useState(null)
@@ -213,19 +215,16 @@ export default function Home() {
    */
   useEffect(() => {
     let active = true
-    getTests({ status: 'active', limit: 28 })
-      .then(data => { if (active) setTests(data) })
-      .catch(() => { if (active) setTests([]) })
-      .finally(() => { if (active) setTestsLoading(false) })
-    return () => { active = false }
-  }, [city])
-
-  useEffect(() => {
-    let active = true
-    getPackages({ limit: 9 })
-      .then(data => { if (active) setPackages(data) })
-      .catch(() => { if (active) setPackages([]) })
-      .finally(() => { if (active) setPackagesLoading(false) })
+    Promise.all([
+      getTests({ status: 'active', limit: 28 }),
+      getPackages({ limit: 9 })
+    ]).then(([testData, packageData]) => {
+      if (active) { setTests(testData); setPackages(packageData) }
+    }).catch(() => {
+      if (active) { setTests([]); setPackages([]) }
+    }).finally(() => {
+      if (active) { setTestsLoading(false); setPackagesLoading(false) }
+    })
     return () => { active = false }
   }, [])
 

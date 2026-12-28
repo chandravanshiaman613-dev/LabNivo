@@ -22,7 +22,7 @@ function Offer({ offer, onApply, busy }) {
 }
 
 export default function Booking() {
-  const { items, updatePerson2, subtotal, collectionCharge } = useCart()
+  const { items, updatePerson2, removeReference, subtotal, collectionCharge } = useCart()
   const navigate = useNavigate()
   const [form, setForm] = useState(() => ({ ...initial, city: getSelectedCity(), preferredDate: istDate(new Date()) }))
   const [step, setStep] = useState(1)
@@ -129,7 +129,15 @@ export default function Booking() {
     try {
       const booking = await createBooking({ customer:{ ...form, age:Number(form.age) || undefined, gender:form.gender.toLowerCase() }, items:items.map(item => ({ type:item.type || (item.includedTests ? 'PACKAGE' : 'TEST'), reference:item.reference || item._id, quantity:item.quantity || 1, ...(item.couple ? { person2:item.person2 ? { ...item.person2, gender:String(item.person2.gender || '').toLowerCase() } : item.person2 } : {}) })), preferredDate:form.preferredDate, preferredTimeSlot:form.preferredTimeSlot, notes:form.notes, couponCode:coupon?.couponCode || '', paymentMethod:'PAY_AT_COLLECTION' })
       navigate(`/booking-success/${booking.bookingId}`, { state:{ booking } })
-    } catch (requestError) { setError(requestError.response?.data?.message || 'Unable to create booking. Please try again.'); submitLock.current = false }
+    } catch (requestError) {
+      if (requestError.response?.data?.code === 'CATALOG_ITEM_UNAVAILABLE') {
+        const staleReference = requestError.response.data.item?.reference
+        if (staleReference) removeReference(staleReference)
+        setError('A selected item was removed from the catalogue and has been cleared from your cart. Please review your cart and continue.')
+      } else if (requestError.code === 'ECONNABORTED') setError('The booking request took too long. Please check your connection and try again.')
+      else setError(requestError.response?.data?.message || 'Unable to create booking. Please try again.')
+      submitLock.current = false
+    }
     finally { setSubmitting(false) }
   }
 

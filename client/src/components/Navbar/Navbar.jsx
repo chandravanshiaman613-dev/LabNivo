@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
+import { getSelectedCity, setSelectedCity, SUPPORTED_CITIES } from '../../config/serviceability'
 import './Navbar.css'
-import './NavbarFix.css'
 
 const whatsappUrl = 'https://wa.me/917987659405'
 
@@ -21,30 +21,39 @@ export default function Navbar() {
   const { items, setOpen } = useCart()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [city, setCity] = useState(getSelectedCity)
   const close = () => setMenuOpen(false)
   const count = items.reduce((sum, item) => sum + (item.quantity || 1), 0)
+  const changeCity = event => {
+    const nextCity = event.target.value
+    setCity(nextCity)
+    setSelectedCity(nextCity)
+    window.dispatchEvent(new CustomEvent('labnivo-city-change', { detail: nextCity }))
+  }
 
   return <>
     <div className="contact-bar">
-      <span className="top-offer">UP TO 80% OFF &#8212; Use code NEWLABNIVO</span>
-      <span>Call us: <a href="tel:+917987659405">+91 7987659405</a></span>
-      <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
+      <span className="announcement-message">UP TO 80% OFF <span aria-hidden="true">·</span> Use code <b>NEWLABNIVO</b></span>
+      <span className="announcement-phone">Call us: <a href="tel:+917987659405">+91 7987659405</a></span>
+      <a className="announcement-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
     <header className={`navbar${menuOpen ? ' menu-open' : ''}`}>
-      <Link className="brand" to="/" onClick={close}>
-        <span className="brand-mark" aria-hidden="true">N</span>
-        <span className="brand-copy"><b>LAB NIVO</b><small>Diagnostics at Your Doorstep</small></span>
-      </Link>
+      <div className="navbar-left">
+        <Link className="brand" to="/" onClick={close}>
+          <span className="brand-mark" aria-hidden="true">N</span>
+          <span className="brand-copy"><b>LAB NIVO</b><small>Diagnostics at Your Doorstep</small></span>
+        </Link>
+        <label className="header-city"><span>City</span><select aria-label="Service city" value={city} onChange={changeCity}>{SUPPORTED_CITIES.map(item => <option key={item}>{item}</option>)}</select></label>
+      </div>
       <nav className="desktop-navigation" aria-label="Main navigation">
-        <NavLink onClick={close} to="/tests">Search Tests</NavLink>
+        <NavLink className="nav-search-link" onClick={close} to="/tests">Search tests</NavLink>
         <NavLink onClick={close} to="/packages">Packages</NavLink>
         <Link onClick={close} to="/how-it-works">How It Works</Link>
-        <NavLink onClick={close} to="/upload-prescription">For Patients</NavLink>
-        <NavLink onClick={close} to="/track-booking">Track Booking</NavLink>
-        <Link onClick={close} to="/about">About</Link>
-        <Link onClick={close} to="/contact">Contact</Link>
+        <NavLink onClick={close} to="/upload-prescription">Upload Rx</NavLink>
       </nav>
       <div className="nav-controls">
+        <NavLink className="nav-track-link" onClick={close} to="/track-booking">Track booking</NavLink>
+        <NavLink className="nav-account-link" onClick={close} to="/my-orders">Account</NavLink>
         <button className="cart-button" aria-label={`Open cart, ${count} items`} onClick={() => { close(); setOpen(true) }}>
           Cart <span className="cart-count">{count}</span>
         </button>

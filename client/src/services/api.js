@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { readStorage } from '../utils/safeStorage'
 
 const LOCAL_API_URL = 'http://localhost:5000/api'
 const PRODUCTION_API_URL = 'https://labnivo.onrender.com/api'
@@ -12,6 +13,6 @@ const defaultBaseURL = hostname === 'labnivo.pages.dev'
 const configuredBaseURL = import.meta.env.VITE_API_URL?.trim()
 export const API_BASE_URL = configuredBaseURL || defaultBaseURL
 
-const api = axios.create({ baseURL: API_BASE_URL, timeout: 10000 })
-api.interceptors.request.use(config => { if (config.url?.startsWith('/admin/')) { const token = localStorage.getItem('labNivoAdminToken'); if (token) config.headers.Authorization = `Bearer ${token}` } return config })
+const api = axios.create({ baseURL: API_BASE_URL, timeout: 30000 })
+api.interceptors.request.use(config => { if (config.url?.startsWith('/admin/')) { const token = readStorage('labNivoAdminToken'); if (token) config.headers.Authorization = `Bearer ${token}` } return config })
 export default api

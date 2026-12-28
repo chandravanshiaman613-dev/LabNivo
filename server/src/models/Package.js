@@ -5,6 +5,7 @@ const packageSchema = new mongoose.Schema({
   slug: { type: String, required: true, trim: true, unique: true, lowercase: true, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
   description: { type: String, required: true, trim: true, maxlength: 400 },
   includedTests: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Test', required: true }],
+  includedTestNames: [{ type: String, trim: true }],
   mrp: { type: Number, required: true, min: 0 },
   discountPercent: { type: Number, required: true, min: 0, max: 100 },
   sellingPrice: { type: Number, required: true, min: 0 },
@@ -15,5 +16,7 @@ const packageSchema = new mongoose.Schema({
   displayOrder: { type: Number, default: 0, min: 0, index: true },
   status: { type: String, enum: ['active', 'inactive'], default: 'active', index: true }
 }, { timestamps: true })
+
+packageSchema.index({ status: 1, featured: -1, displayOrder: 1, name: 1 })
 
 export default mongoose.model('Package', packageSchema)

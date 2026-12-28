@@ -19,4 +19,6 @@ const testSchema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'inactive'], default: 'active', index: true }
 }, { timestamps: true })
 
+testSchema.index({ status: 1, category: 1, name: 1 })
+
 export default mongoose.model('Test', testSchema)

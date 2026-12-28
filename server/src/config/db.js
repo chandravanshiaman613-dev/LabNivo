@@ -6,7 +6,12 @@ export async function connectDB() {
 
   const mongoUri = process.env.MONGO_URI
   if (!mongoUri) throw new Error('MONGO_URI is not configured. Add it to server/.env.')
-  await mongoose.connect(mongoUri)
+  await mongoose.connect(mongoUri, {
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
+    socketTimeoutMS: 45000,
+    maxPoolSize: 15
+  })
   console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`)
 }
 

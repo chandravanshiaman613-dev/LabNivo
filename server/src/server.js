@@ -77,6 +77,10 @@ app.use((_request, response) => response.status(404).json({ success: false, mess
 app.use((error, _request, response, _next) => {
   if (error instanceof Error && (error.name === 'MulterError' || error.message === 'File rejected')) return response.status(400).json({ success: false, message: 'Upload a JPG, PNG, or PDF file smaller than 5 MB.' })
   console.error(error)
+  if (error?.name === 'MongoServerSelectionError' || error?.name === 'MongoNetworkError' || /buffering timed out|topology was destroyed/i.test(error?.message || '')) {
+    response.set('Retry-After', '3')
+    return response.status(503).json({ success: false, message: 'Booking service is temporarily reconnecting to the database. Please wait a moment and try again.' })
+  }
   response.status(500).json({ success: false, message: 'Unexpected server error' })
 })
 

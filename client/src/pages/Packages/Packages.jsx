@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import PackageCard from '../../components/PackageCard/PackageCard'
-import { getPackages } from '../../services/packageService'
+import { getCachedPackages, getPackages } from '../../services/packageService'
+import CatalogueSkeletons from '../../components/CatalogueSkeletons'
 import './Packages.css'
 
 export default function Packages() {
-  const [packages, setPackages] = useState([])
+  const cachedPackages = getCachedPackages()
+  const [packages, setPackages] = useState(() => cachedPackages || [])
+  const [loading, setLoading] = useState(() => cachedPackages === null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [error, setError] = useState('')
@@ -169,6 +172,7 @@ export default function Packages() {
           'Unable to load packages. Please try again.'
         )
       )
+      .finally(() => setLoading(false))
   }, [])
 
   // Search packages
@@ -233,10 +237,8 @@ export default function Packages() {
         <p className="catalogue-state error-state">
           {error}
         </p>
-      ) : !packages.length ? (
-        <p className="catalogue-state">
-          Loading packages...
-        </p>
+      ) : loading ? (
+        <CatalogueSkeletons kind="package" count={6} />
       ) : visible.length ? (
         <div className="package-grid">
           {visible.map(pack => (

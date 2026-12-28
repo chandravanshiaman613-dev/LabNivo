@@ -15,13 +15,11 @@ export async function getTests(request, response, next) {
     const requestedLimit = Number(request.query.limit)
     const limit = Number.isInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 100) : 0
     const fields = 'name slug category shortDescription sampleType preparation fastingRequired reportTAT imageUrl homeCollection mrp discountPercent sellingPrice status'
-    let query = Test.find(filter).sort({ category: 1, name: 1 })
-    if (limit) query = query.select(fields)
+    let query = Test.find(filter).select(fields).sort({ category: 1, name: 1 })
     if (limit) query = query.limit(limit)
-    let data = await query
+    let data = await query.lean()
     if (highlightOnly && !data.length) {
-      let fallback = Test.find({ status: 'active' }).select(fields).sort({ category: 1, name: 1 })
-      data = await fallback.limit(limit || 4)
+      data = await Test.find({ status: 'active' }).select(fields).sort({ category: 1, name: 1 }).limit(limit || 4).lean()
     }
     response.json({ success: true, data })
   } catch (error) { next(error) }
@@ -30,6 +28,8 @@ export async function getTests(request, response, next) {
 export async function getTestBySlug(request, response, next) {
   try {
     const data = await Test.findOne({ slug: request.params.slug, status: 'active' })
+      .select('name slug category shortDescription sampleType preparation fastingRequired reportTAT imageUrl homeCollection mrp discountPercent sellingPrice status')
+      .lean()
     if (!data) return response.status(404).json({ success: false, message: 'Test not found' })
     response.json({ success: true, data })
   } catch (error) { next(error) }

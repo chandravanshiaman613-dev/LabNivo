@@ -10,6 +10,8 @@ import Footer from './components/Footer/Footer'
 import CityLanding from './pages/CityLanding'
 import { About, Blog, BlogArticle, PolicyPage } from './pages/ContentPages'
 import ScrollToTop from './components/ScrollToTop'
+import { removeStorage } from './utils/safeStorage'
+import CatalogueSkeletons from './components/CatalogueSkeletons'
 
 const Tests = lazy(() => import('./pages/Tests/Tests'))
 const TestDetails = lazy(() => import('./pages/TestDetails/TestDetails'))
@@ -30,6 +32,9 @@ const PartnerNetwork = lazy(() => import('./pages/Info/Info').then(module => ({ 
 const HowItWorks = lazy(() => import('./pages/Info/Info').then(module => ({ default: module.HowItWorks })))
 
 function Loading() {
+  const { pathname } = useLocation()
+  if (pathname === '/tests') return <main className="catalogue-page"><CatalogueSkeletons kind="test" count={6} /></main>
+  if (pathname === '/packages') return <main className="catalogue-page"><CatalogueSkeletons kind="package" count={6} /></main>
   return <main aria-live="polite" style={{ minHeight: '40vh' }}>Loading...</main>
 }
 
@@ -62,7 +67,7 @@ export default function App() {
       <Route path="/admin" element={<Admin />} /><Route path="/admin/prescriptions" element={<Admin />} /><Route path="/admin/prescriptions/:leadId" element={<Admin />} />
       <Route path="/admin/bookings" element={<Admin />} /><Route path="/admin/bookings/:bookingId" element={<Admin />} /><Route path="/admin/tests" element={<Admin />} />
       <Route path="/admin/packages" element={<Admin />} /><Route path="/admin/coupons" element={<Admin />} />
-      <Route path="/admin/banners" element={<BannerManager onLogout={() => { localStorage.removeItem('labNivoAdminToken'); window.location.assign('/admin') }} />} />
+      <Route path="/admin/banners" element={<BannerManager onLogout={() => { removeStorage('labNivoAdminToken'); window.location.assign('/admin') }} />} />
       <Route path="/admin/collectors" element={<Admin />} /><Route path="/admin/partner-labs" element={<Admin />} /><Route path="/admin/reports" element={<Admin />} />
       <Route path="/collector" element={<Collector />} /><Route path="*" element={<Navigate to="/" replace />} />
     </Routes></Suspense><Footer />
