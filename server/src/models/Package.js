@@ -6,6 +6,8 @@ const packageSchema = new mongoose.Schema({
   description: { type: String, required: true, trim: true, maxlength: 400 },
   includedTests: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Test', required: true }],
   includedTestNames: [{ type: String, trim: true }],
+  parameterCount: { type: String, required: true, trim: true },
+  sampleType: { type: String, required: true, trim: true },
   mrp: { type: Number, required: true, min: 0 },
   discountPercent: { type: Number, required: true, min: 0, max: 100 },
   sellingPrice: { type: Number, required: true, min: 0 },

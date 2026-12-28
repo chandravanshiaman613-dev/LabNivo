@@ -4,7 +4,7 @@ import { deleteAdminPackage, deleteAdminTest, getAdminPackages, getAdminTests, s
 import { getCoupons, saveCoupon, setCouponActive } from '../../services/couponService'
 const err=e=>e?.response?.data?.message||'Unable to save changes.'
 const testBlank={name:'',category:'',mrp:'',sellingPrice:'',reportTAT:'',sampleType:'',description:'',preparation:'',imageUrl:'',homeCollection:true,active:true}
-const packageBlank={name:'',description:'',includedTests:[],mrp:'',sellingPrice:'',imageUrl:'',featured:false,displayOrder:0,active:true}
+const packageBlank={name:'',description:'',parameterCount:'',sampleType:'Blood',preparation:'No Fasting Required',reportTAT:'3-18 Hours',includedTests:[],mrp:'',sellingPrice:'',imageUrl:'',featured:false,displayOrder:0,active:true}
 const couponBlank={code:'',discountType:'PERCENTAGE',discountValue:'',customerEligibility:'ALL_CUSTOMERS',minimumOrder:0,maximumDiscount:0,validFrom:new Date().toISOString().slice(0,10),validUntil:'',usageLimit:0,showToCustomers:false,active:true}
 const discount=x=>Number(x.mrp)>0&&Number(x.sellingPrice)>=0?(((Number(x.mrp)-Number(x.sellingPrice))/Number(x.mrp))*100):0
 const testId = test => typeof test === 'string' ? test : test?._id
@@ -35,15 +35,18 @@ function Form({ value, onChange, onSave, onCancel, kind, tests = [] }) {
     {kind === 'Test' && <label>Category<input required value={value.category} onChange={e => set('category', e.target.value)} /></label>}
     <label>MRP<input required type="number" min="0" value={value.mrp} onChange={e => set('mrp', e.target.value)} /></label>
     <label>Selling Price<input required type="number" min="0" max={value.mrp || undefined} value={value.sellingPrice} onChange={e => set('sellingPrice', e.target.value)} /></label>
-    <label>Discount<input readOnly value={`${discount(value).toFixed(2)}%`} /></label>
+    <label>Discount<input readOnly value={`${Math.round(discount(value))}%`} /></label>
     <label className="wide">Image URL (optional)<input type="url" placeholder="https://..." value={value.imageUrl || ''} onChange={e => set('imageUrl', e.target.value)} /></label>
     {kind === 'Test' ? <>
-      <label>TAT<input required value={value.reportTAT || ''} onChange={e => set('reportTAT', e.target.value)} /></label>
+      <label>Report time<input readOnly value="3-18 Hours" /></label>
       <label>Sample Type<input required value={value.sampleType || ''} onChange={e => set('sampleType', e.target.value)} /></label>
       <label className="wide">Description<textarea required value={value.description || value.shortDescription || ''} onChange={e => set('description', e.target.value)} /></label>
       <label className="wide">Preparation Instructions<textarea required value={value.preparation || ''} onChange={e => set('preparation', e.target.value)} /></label>
       <label className="wide"><input type="checkbox" checked={value.homeCollection !== false} onChange={e => set('homeCollection', e.target.checked)} /> Home Collection</label>
     </> : <>
+      <label>Parameters<input required value={value.parameterCount || ''} onChange={e => set('parameterCount', e.target.value)} /></label>
+      <label>Sample Type<input required value={value.sampleType || ''} onChange={e => set('sampleType', e.target.value)} /></label>
+      <label className="wide">Preparation<textarea required value={value.preparation || ''} onChange={e => set('preparation', e.target.value)} /></label>
       <label className="wide">Description<textarea required value={value.description} onChange={e => set('description', e.target.value)} /></label>
       <div className="wide"><IncludedTestsSelector tests={tests} value={value.includedTests} onChange={includedTests => set('includedTests', includedTests)} /></div>
       <label><input type="checkbox" checked={value.featured === true} onChange={e => set('featured', e.target.checked)} /> Featured on Homepage</label>

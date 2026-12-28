@@ -30,7 +30,6 @@ const bookingSchema = new mongoose.Schema({
   discountAmount: { type: Number, required: true, min: 0, default: 0 },
   coupleDiscount: { type: Number, required: true, min: 0, default: 0 },
   collectionCharge: { type: Number, required: true, min: 0, default: 0 },
-  address: { type: String, trim: true, default: '' },
   preferredDate: { type: Date, required: true },
   preferredTimeSlot: { type: String, required: true, trim: true },
   reportUrl: { type: String, trim: true, default: '' },

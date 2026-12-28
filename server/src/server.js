@@ -6,6 +6,7 @@ import helmet from 'helmet'
 import { connectDB } from './config/db.js'
 import testRoutes from './routes/testRoutes.js'
 import packageRoutes from './routes/packageRoutes.js'
+import { searchCatalogue } from './controllers/searchController.js'
 import bookingRoutes from './routes/bookingRoutes.js'
 import adminBookingRoutes from './routes/adminBookingRoutes.js'
 import prescriptionRoutes from './routes/prescriptionRoutes.js'
@@ -59,6 +60,7 @@ app.get('/api/health', (_request, response) => {
 
 app.use('/api/tests', testRoutes)
 app.use('/api/packages', packageRoutes)
+app.get('/api/search', searchCatalogue)
 app.use('/api/bookings', bookingRoutes)
 app.use('/api/admin', adminBookingRoutes)
 app.use('/api/prescriptions', prescriptionRoutes)

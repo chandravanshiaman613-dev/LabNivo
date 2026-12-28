@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getTestBySlug } from '../../services/testService'
 import { money } from '../../utils/catalogue'
@@ -274,7 +274,7 @@ export default function TestDetails() {
     `Mobile: ` +
     `Preferred Date: ` +
     `Preferred Time: ` +
-    `Address: ` +
+
     `Please confirm the booking.`
 
   return (

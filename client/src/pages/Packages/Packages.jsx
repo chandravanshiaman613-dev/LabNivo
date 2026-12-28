@@ -210,7 +210,7 @@ export default function Packages() {
         compare included tests and check available
         home sample collection options before booking.
       </p>
-      <div className="catalogue-offer">UP TO 80% OFF &#8212; Use code NEWLABNIVO</div>
+      <div className="catalogue-offer">UP TO 80% OFF — Use code NEWLABNIVO</div>
 
       <div className="search-box">
         <span aria-hidden="true">⌕</span>

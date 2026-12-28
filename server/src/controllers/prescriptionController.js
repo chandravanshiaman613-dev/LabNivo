@@ -1,4 +1,4 @@
-import crypto from 'crypto'
+﻿import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import mongoose from 'mongoose'
@@ -8,7 +8,7 @@ const uploadDir=path.resolve('uploads/prescriptions');fs.mkdirSync(uploadDir,{re
 const allowed=new Set(['image/jpeg','image/jpg','image/png','application/pdf']);const extension={ 'image/jpeg':'.jpg','image/jpg':'.jpg','image/png':'.png','application/pdf':'.pdf'}
 const storage=multer.diskStorage({destination:uploadDir,filename:(_r,file,done)=>done(null,`prescription-${crypto.randomUUID()}${extension[file.mimetype]||''}`)})
 export const prescriptionUpload=multer({storage,limits:{fileSize:5*1024*1024},fileFilter:(_r,file,done)=>allowed.has(file.mimetype)?done(null,true):done(new Error('File rejected'))}).single('prescription')
-const fields=['patientName','mobile','alternateMobile','age','gender','address','village','area','city','district','state','pincode','landmark','preferredCallbackTime','notes']
+const fields=['patientName','mobile','alternateMobile','age','gender','area','city','district','state','pincode','preferredCallbackTime','notes']
 function data(input){return Object.fromEntries(fields.map(key=>[key,typeof input[key]==='string'?input[key].trim():input[key]]))}
 async function nextId(){const result=await mongoose.connection.collection('counters').findOneAndUpdate({_id:'prescriptionLeadId'},[{$set:{sequence:{$add:[{$ifNull:['$sequence',10000]},1]}}}],{upsert:true,returnDocument:'after'});return `LN-P-${result?.value?.sequence??result.sequence}`}
 export async function createPrescription(request,response,next){try{const item=data(request.body);const invalid=!item.patientName||!/^[0-9]{10}$/.test(item.mobile||'')||!item.city||(item.age&&(!Number.isInteger(Number(item.age))||Number(item.age)<1||Number(item.age)>120))||(item.gender&&!['male','female','other'].includes(item.gender));if(invalid){if(request.file)fs.unlink(request.file.path,()=>{});return response.status(400).json({success:false,message:'Enter a patient name, valid mobile number and city.'})}if(item.alternateMobile&&!/^[0-9]{10}$/.test(item.alternateMobile)){if(request.file)fs.unlink(request.file.path,()=>{});return response.status(400).json({success:false,message:'Enter a valid alternate mobile number.'})}const lead=await PrescriptionLead.create({...item,leadId:await nextId(),prescriptionFileName:request.file?.filename,prescriptionOriginalName:request.file?.originalname,prescriptionMimeType:request.file?.mimetype,prescriptionFilePath:request.file?.filename,prescriptionFileSize:request.file?.size});response.status(201).json({success:true,data:{leadId:lead.leadId}})}catch(error){next(error)}}

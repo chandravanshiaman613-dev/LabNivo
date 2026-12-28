@@ -11,7 +11,7 @@ const extension = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.w
 const storage = multer.diskStorage({ destination: uploadDir, filename: (_request, file, done) => done(null, `banner-${crypto.randomUUID()}${extension[file.mimetype] || ''}`) })
 export const bannerUpload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: (_request, file, done) => types.has(file.mimetype) ? done(null, true) : done(new Error('File rejected')) }).single('image')
 
-const fallback = { type: 'TEXT', label: 'LIMITED TIME OFFER', title: 'UP TO 80% OFF', description: 'Save more on selected tests and health packages.', buttonText: 'Book Now →', buttonLink: '/tests', active: true, displayOrder: 1 }
+const fallback = { type: 'TEXT', label: 'LIMITED TIME OFFER', title: 'UP TO 80% OFF — Use code NEWLABNIVO', description: 'Save more on selected tests and health packages.', buttonText: 'Book Now →', buttonLink: '/tests', active: true, displayOrder: 1 }
 const clean = body => ({ type: body.type === 'IMAGE' ? 'IMAGE' : 'TEXT', label: String(body.label || '').trim(), title: String(body.title || '').trim(), description: String(body.description || '').trim(), buttonText: String(body.buttonText || '').trim(), buttonLink: String(body.buttonLink || '').trim(), active: body.active !== false && body.active !== 'false', displayOrder: Math.max(0, Number(body.displayOrder) || 0) })
 const validLink = value => !value || value.startsWith('/') || /^https?:\/\//i.test(value)
 async function ensureDefault() { if (!await Banner.exists({})) await Banner.create(fallback) }

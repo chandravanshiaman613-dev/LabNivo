@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import TestCard from '../../components/TestCard/TestCard'
 import PackageCard from '../../components/PackageCard/PackageCard'
@@ -315,8 +315,8 @@ export default function Home() {
         <div className="home-hero-actions"><Link to="/tests" className="button button-primary">Explore Diagnostic Tests <span aria-hidden="true">→</span></Link><Link to="/upload-prescription" className="button button-secondary">Upload Prescription</Link></div>
       </div>
     </section>
-    <section className="home-offer-banner"><span>LIMITED TIME OFFER</span><h2>UP TO 80% OFF &#8212; Use code NEWLABNIVO</h2><p>Save more on selected tests and health packages.</p><Link to="/packages">Book Now &rarr;</Link></section>
-    <section className="home-trust-strip">{['Certified & Trusted Partner Labs','3–18 Hours Digital Reports','Safe Home Sample Collection','Pay on Sample Collection'].map(label=><article key={label}><i aria-hidden="true">✓</i><span>{label}</span></article>)}</section>
+    <section className="home-offer-banner"><span>LIMITED TIME OFFER</span><h2>UP TO 80% OFF — Use code NEWLABNIVO</h2><p>Save more on selected tests and health packages.</p><Link to="/packages">Book Now &rarr;</Link></section>
+    <section className="home-trust-strip">{['Certified & Trusted Partner Labs','3-18 Hours Digital Reports','Safe Home Sample Collection','Pay on Sample Collection'].map(label=><article key={label}><i aria-hidden="true">✓</i><span>{label}</span></article>)}</section>
     <section className="concern-section"><header><span>HEALTH CATEGORIES</span><h2>Browse by Health Concern</h2></header><div className="concern-grid">{[
       ['Full Body','/packages','/images/full-body.svg','mint'],
       ['Women / PCOD','/packages/women-wellness-pcod-package','/images/thyroid-women.svg','pink'],

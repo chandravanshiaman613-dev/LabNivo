@@ -22,8 +22,7 @@ async function syncCatalogue() {
 
   const testDocs = tests.map(test => ({
     ...test,
-    partnerLabCost: Math.round(test.sellingPrice * 0.48),
-    collectionCost: 0
+    reportTAT: '3-18 Hours'
   }))
   const insertedTests = await Test.insertMany(testDocs)
   const testsByName = new Map(insertedTests.map(test => [test.name.toLowerCase(), test._id]))
@@ -38,6 +37,8 @@ async function syncCatalogue() {
       description: pack.description,
       includedTests,
       includedTestNames: pack.includedTestNames || [],
+      parameterCount: pack.parameterCount,
+      sampleType: pack.sampleType,
       mrp: pack.mrp,
       discountPercent: pack.discountPercent,
       sellingPrice: pack.sellingPrice,

@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { getBookingById, getBookingsByMobile } from '../../services/bookingService'
 import { money } from '../../utils/catalogue'
 import './MyOrders.css'
 import './MyOrdersFix.css'
 
-const trackingStages = ['Booking Confirmed', 'Sample Collected', 'Lab Processing', 'Digital Report Ready in 3–18 Hrs']
+const trackingStages = ['Booking Confirmed', 'Sample Collected', 'Lab Processing', 'Digital Report Ready in 3-18 Hours']
 
 function TrackingTimeline({ status }) {
   if (status === 'Booking Cancelled') return <div className="tracking-timeline cancelled"><div className="active"><i>×</i><span>Booking Cancelled<small>This booking has been cancelled.</small></span></div></div>

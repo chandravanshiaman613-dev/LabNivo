@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
 import { getSelectedCity, setSelectedCity, SUPPORTED_CITIES } from '../../config/serviceability'
@@ -32,8 +32,9 @@ export default function Navbar() {
   }
 
   return <>
+    <div className="site-header-shell">
     <div className="contact-bar">
-      <span className="announcement-message">UP TO 80% OFF <span aria-hidden="true">·</span> Use code <b>NEWLABNIVO</b></span>
+      <span className="announcement-message">UP TO 80% OFF — Use code <b>NEWLABNIVO</b></span>
       <span className="announcement-phone">Call us: <a href="tel:+917987659405">+91 7987659405</a></span>
       <a className="announcement-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp</a>
     </div>
@@ -62,6 +63,7 @@ export default function Navbar() {
         </button>
       </div>
     </header>
+    </div>
     {menuOpen && <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
       <div className="mobile-menu-panel">
         <div className="mobile-menu-heading"><b>LAB NIVO</b><button type="button" aria-label="Close menu" onClick={close}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>

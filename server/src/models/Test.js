@@ -14,8 +14,6 @@ const testSchema = new mongoose.Schema({
   mrp: { type: Number, required: true, min: 0 },
   discountPercent: { type: Number, required: true, min: 0, max: 100 },
   sellingPrice: { type: Number, required: true, min: 0 },
-  partnerLabCost: { type: Number, required: true, min: 0, select: false },
-  collectionCost: { type: Number, required: true, min: 0, select: false },
   status: { type: String, enum: ['active', 'inactive'], default: 'active', index: true }
 }, { timestamps: true })
 
