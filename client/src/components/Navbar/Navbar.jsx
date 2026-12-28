@@ -55,7 +55,7 @@ export default function Navbar() {
     </header>
     {menuOpen && <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
       <div className="mobile-menu-panel">
-        <div className="mobile-menu-heading"><b>LAB NIVO</b><button type="button" aria-label="Close menu" onClick={close}>?</button></div>
+        <div className="mobile-menu-heading"><b>LAB NIVO</b><button type="button" aria-label="Close menu" onClick={close}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
         <nav aria-label="Mobile navigation">
           <Link to="/" onClick={close}>Home</Link>
           <Link to="/tests" onClick={close}>Tests</Link>

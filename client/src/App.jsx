@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import Navbar from './components/Navbar/Navbar'
 import CartModal from './components/CartModal/CartModal'
@@ -33,8 +33,19 @@ function Loading() {
   return <main aria-live="polite" style={{ minHeight: '40vh' }}>Loading...</main>
 }
 
+
+function RouteRobotsMeta() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    let robots = document.head.querySelector('meta[name="robots"]')
+    if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots) }
+    robots.content = pathname === '/admin' || pathname.startsWith('/admin/') ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
+  }, [pathname])
+  return null
+}
+
 export default function App() {
-  return <CartProvider><div className="app-shell"><ScrollToTop /><Navbar /><CartModal />
+  return <CartProvider><div className="app-shell"><RouteRobotsMeta /><ScrollToTop /><Navbar /><CartModal />
     <Suspense fallback={<Loading />}><Routes>
       <Route path="/" element={<Home />} />
       <Route path="/tests" element={<Tests />} /><Route path="/tests/:slug" element={<TestDetails />} />
